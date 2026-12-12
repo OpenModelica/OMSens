@@ -8,6 +8,7 @@ import copy
 
 # Mine
 import filesystem.files_aux as files_aux
+import modelica_interface.spec_values as spec_values
 import running.simulation_run_info as simu_run_info
 
 class CompiledModelicaModel():
@@ -59,7 +60,8 @@ class CompiledModelicaModel():
         return simu_results
 
     def quickSimulate(self, var_name, params_vals_dict=None):
-        # Set flags
+        # Set flags. The variable name becomes part of a command line, so it is checked first
+        var_name = spec_values.variableNameValue(var_name, "var_name")
         output_flag = "-output {0}".format(var_name)
         minimal_output_flag = "-lv=-LOG_SUCCESS"
         flags = [output_flag, minimal_output_flag]

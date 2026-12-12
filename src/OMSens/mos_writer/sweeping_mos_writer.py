@@ -2,6 +2,7 @@
 import platform
 #Mine
 import filesystem.files_aux
+import modelica_interface.spec_values as spec_values
 
 #Posibles lv para el omc_logger:
 # LOG_DEBUG: muestra todos los valores leidos del .xml (3k lineas)
@@ -85,6 +86,11 @@ def paramsListInModelicaFormat(all_params):
     params_list = "{"+",".join(['"'+param+'"' for param in all_params])+"}"
     return params_list
 def strForLoadingAndBuilding(mo_file,model_name,startTime,stopTime):
+    # These values are written into the .mos script, so they are checked first
+    mo_file    = spec_values.filePathValue(mo_file, "mo_file").replace("\\", "/")
+    model_name = spec_values.classNameValue(model_name, "model_name")
+    startTime  = spec_values.numberValue(startTime, "startTime")
+    stopTime   = spec_values.numberValue(stopTime, "stopTime")
     load_and_build_str = load_and_build_skeleton.format(mo_file=mo_file,model_name=model_name,startTime=startTime,stopTime=stopTime)
     return load_and_build_str
 
