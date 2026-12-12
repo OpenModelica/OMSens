@@ -6,6 +6,7 @@ import platform
 
 # Mine
 import filesystem.files_aux as files_aux
+import modelica_interface.spec_values as spec_values
 import settings.gral_settings
 
 logger = logging.getLogger("--SensMosWriter--")  # this modules logger
@@ -166,8 +167,9 @@ def strForParamPerturbationForParamInPosition(csv_file_name_modelica_function, i
 
 def paramInfoForPos(params_info_list, percentage, pos):
     param_info_dict = params_info_list[pos]
-    param_name = param_info_dict["name"]
-    param_default = param_info_dict["initial_val"]
+    # The name and the value are written into the .mos script, so they are checked first
+    param_name = spec_values.variableNameValue(param_info_dict["name"], "name")
+    param_default = spec_values.numberValue(param_info_dict["initial_val"], "initial_val")
     # Calculate param new value from initial value and percentage
     param_new_value = param_default * (1 + percentage / 100)
     return param_default, param_name, param_new_value
@@ -199,6 +201,11 @@ def strForParamPerturbationFromParamInfo(csv_file_name_modelica_function, model_
 
 
 def strForLoadingAndBuilding(mo_file, model_name, startTime, stopTime):
+    # These values are written into the .mos script, so they are checked first
+    mo_file    = spec_values.filePathValue(mo_file, "mo_file").replace("\\", "/")
+    model_name = spec_values.classNameValue(model_name, "model_name")
+    startTime  = spec_values.numberValue(startTime, "startTime")
+    stopTime   = spec_values.numberValue(stopTime, "stopTime")
     load_and_build_str = load_and_build_skeleton.format(mo_file=mo_file, model_name=model_name, startTime=startTime,
                                                         stopTime=stopTime)
     return load_and_build_str

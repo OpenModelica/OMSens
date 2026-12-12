@@ -4,6 +4,7 @@ import platform
 # Mine
 import filesystem.files_aux as files_aux
 import modelica_interface.run_omc as run_omc
+import modelica_interface.spec_values as spec_values
 from modelica_interface.compiled_model import CompiledModelicaModel
 
 
@@ -20,12 +21,13 @@ class ModelicaModelBuilder():
     )
 
     def __init__(self, model_name, start_time, stop_time, model_file_path, number_of_intervals=300):
-        # Attrs from args
-        self.model_name        = model_name
-        self.start_time        = start_time
-        self.stop_time         = stop_time
-        self.model_file_path   = model_file_path
-        self.number_of_intervals = number_of_intervals
+        # Attrs from args. They are written into the .mos script, so they are checked first: a value
+        #   that is not of the expected kind could add its own statements to the script
+        self.model_name        = spec_values.classNameValue(model_name, "model_name")
+        self.start_time        = spec_values.numberValue(start_time, "start_time")
+        self.stop_time         = spec_values.numberValue(stop_time, "stop_time")
+        self.model_file_path   = spec_values.filePathValue(model_file_path, "model_file_path")
+        self.number_of_intervals = spec_values.integerValue(number_of_intervals, "number_of_intervals")
         # Hardcoded attrs
         self.mos_script_file_name = "builder.mos"
 
